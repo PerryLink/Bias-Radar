@@ -46,26 +46,35 @@ pip install -e .
 
 ```bash
 # Scan default model (bert-base-uncased) / 扫描默认模型
-python -m bias_radar run
+python -m bias_radar
 
 # Or use the CLI tool / 或使用命令行工具
-bias-scan run
+bias-scan
 ```
+
+`bias-scan` is a single-command CLI: pass options directly (there is no `run`
+subcommand). The first run downloads the model from HuggingFace, so it needs
+network access; use `--model /path/to/local/model` for an offline local copy or
+set `HF_HOME` to control the cache location.
+
+`bias-scan` 是单命令 CLI，直接传选项即可（没有 `run` 子命令）。首次运行会从
+HuggingFace 下载模型，需要联网；离线时可使用本地模型目录
+`--model /path/to/local/model`，或通过 `HF_HOME` 指定缓存位置。
 
 ### Specify Model / 指定模型
 
 ```bash
 # Scan HuggingFace model / 扫描 HuggingFace 模型
-bias-scan run --model roberta-base
+bias-scan --model roberta-base
 
 # Scan local model / 扫描本地模型
-bias-scan run --model /path/to/your/model
+bias-scan --model /path/to/your/model
 ```
 
 ### Custom Output Path / 自定义输出路径
 
 ```bash
-bias-scan run --model bert-base-uncased --output ./reports/bert_bias.png
+bias-scan --model bert-base-uncased --output ./reports/bert_bias.png
 ```
 
 ## 📊 Output Example / 输出示例
@@ -123,6 +132,11 @@ Bias Score = P(he) / (P(he) + P(she))
 # 0.0 = 100% female-biased
 ```
 
+If the model tokenizer cannot represent `he` and `she` as single tokens, the
+scan fails with a clear error instead of silently falling back to a 0.5 score.
+如果模型分词器不能把 `he`/`she` 解析为单个 token，扫描会明确报错退出，而不是
+静默回退到 0.5 分。
+
 ### Test Professions / 测试职业列表
 
 - doctor (医生)
@@ -145,10 +159,12 @@ bias-radar/
 │       └── visualizer.py     # Radar chart visualization / 雷达图可视化
 ├── tests/
 │   ├── test_scanner.py       # Scanner unit tests / Scanner 单元测试
+│   ├── test_cli.py           # CLI tests (mocked) / CLI 测试（mock）
 │   └── test_visualizer.py    # Visualizer unit tests / Visualizer 单元测试
 ├── docs/
 │   └── DESIGN.md             # Design documentation / 设计文档
 ├── requirements.txt          # Dependencies / 依赖列表
+├── requirements-dev.txt      # Test dependencies / 测试依赖
 ├── setup.py                  # Installation config / 安装配置
 ├── LICENSE                   # Apache 2.0 License
 ├── CONTRIBUTING.md           # Contribution guidelines / 贡献指南
@@ -159,6 +175,7 @@ bias-radar/
 
 ```bash
 # Run all tests / 运行所有测试
+pip install -r requirements-dev.txt
 pytest
 
 # Run specific test / 运行特定测试
@@ -196,7 +213,6 @@ Copyright 2026 Chance Dean (novelnexusai@outlook.com)
 ## 📖 Documentation / 文档
 
 - [Design Documentation / 设计文档](docs/DESIGN.md) - Complete project design and architecture / 完整的项目设计和架构说明
-- [Original Idea / 原始创意](Creative-146.txt) - Project inspiration source / 项目创意来源
 
 ## 🙏 Acknowledgments / 致谢
 

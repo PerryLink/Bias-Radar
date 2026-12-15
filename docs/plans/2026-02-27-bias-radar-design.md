@@ -1,5 +1,7 @@
 # Bias-Radar 项目设计文档
 
+> **历史文档（2026-02-27）**：CLI 最终为单命令 `bias-scan` / `python -m bias_radar`（没有 `run` 子命令）。现行用法、依赖与实现状态见 [README](../../README.md) 与 [DESIGN](../DESIGN.md)。
+
 **日期：** 2026-02-27
 **项目名称：** bias-radar
 **设计目标：** 可视化 AI 模型中的性别偏见

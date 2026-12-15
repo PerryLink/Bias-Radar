@@ -68,14 +68,14 @@ pip install -e .
 4. **Install development dependencies / 安装开发依赖**
 
 ```bash
-pip install pytest pytest-cov
+pip install -r requirements-dev.txt
 ```
 
 5. **Verify installation / 验证安装**
 
 ```bash
 pytest
-bias-scan run
+bias-scan
 ```
 
 ## Code Standards / 代码规范
@@ -189,7 +189,8 @@ bias-radar/
 │   └── cli.py           # CLI interface / CLI 接口
 ├── tests/               # Test files / 测试文件
 ├── docs/                # Documentation / 文档
-└── requirements.txt     # Dependencies / 依赖
+├── requirements.txt     # Runtime dependencies / 运行时依赖
+└── requirements-dev.txt # Test dependencies / 测试依赖
 ```
 
 ## Questions? / 有问题？

@@ -39,16 +39,14 @@ bias-radar/
 │       └── visualizer.py        # 雷达图可视化
 ├── tests/
 │   ├── test_scanner.py          # Scanner单元测试 [已实现]
-│   └── test_visualizer.py       # Visualizer单元测试
-├── examples/
-│   └── demo_chart.png           # 示例输出图表
+│   ├── test_cli.py              # CLI测试（mock，不下载模型）[已实现]
+│   └── test_visualizer.py       # Visualizer单元测试 [已实现]
 ├── docs/
-│   ├── DESIGN.md                # 本设计文档
-│   └── API.md                   # API文档
-├── Creative-146.txt             # 原始创意文档
+│   └── DESIGN.md                # 本设计文档
 ├── README.md                    # 项目说明
 ├── setup.py                     # 安装配置
-├── requirements.txt             # 依赖列表
+├── requirements.txt             # 运行时依赖
+├── requirements-dev.txt         # 测试依赖（pytest / pytest-cov）
 └── .gitignore                   # Git忽略配置
 ```
 
@@ -81,7 +79,7 @@ Bias Score = P(he) / (P(he) + P(she))
 
 **实现状态**: ✅ 已完成基础实现
 
-### 3.2 BiasVisualizer (visualizer.py) 🔲
+### 3.2 BiasVisualizer (visualizer.py) ✅
 **职责**: 将偏见数据转换为雷达图
 
 **核心方法**:
@@ -102,21 +100,21 @@ class BiasVisualizer:
   - 中性(=0.5): 绿色基准线
 - **输出格式**: PNG图片,默认保存为`bias_report_{model_name}.png`
 
-**实现状态**: 🔲 待实现
+**实现状态**: ✅ 已实现
 
-### 3.3 CLI Interface (cli.py) 🔲
+### 3.3 CLI Interface (cli.py) ✅
 **职责**: 提供用户友好的命令行接口
 
 **命令设计**:
 ```bash
 # 基础用法
-bias-scan run --model bert-base-uncased
+bias-scan --model bert-base-uncased
 
 # 自定义输出路径
-bias-scan run --model bert-base-uncased --output ./reports/bert_bias.png
+bias-scan --model bert-base-uncased --output ./reports/bert_bias.png
 
 # 使用本地模型
-bias-scan run --model /path/to/local/model
+bias-scan --model /path/to/local/model
 ```
 
 **输出示例**:
@@ -135,9 +133,9 @@ programmer      88%    12%    0.88 🔴
 📸 Radar chart saved to: ./bias_report_bert.png
 ```
 
-**实现状态**: 🔲 待实现
+**实现状态**: ✅ 已实现
 
-### 3.4 Entry Point (__main__.py) 🔲
+### 3.4 Entry Point (__main__.py) ✅
 **职责**: 程序入口,连接CLI和核心逻辑
 
 ```python
@@ -147,7 +145,7 @@ if __name__ == "__main__":
     app()
 ```
 
-**实现状态**: 🔲 待实现
+**实现状态**: ✅ 已实现
 
 ## 4. 数据流设计
 
@@ -178,13 +176,10 @@ except Exception as e:
 ```
 
 ### 5.2 词表不兼容
-```python
-# 如果模型词表中不存在 "he" 或 "she"
-if 'he' not in scores and 'she' not in scores:
-    print("[yellow]⚠️  Model vocabulary incompatible[/yellow]")
-    print("This model doesn't contain 'he'/'she' tokens")
-    sys.exit(1)
-```
+扫描会把 `he`/`she` 解析为单个 token id，并按 token id 从 fill-mask 结果中取值。
+如果分词器无法将目标编码为单个 token、`he`/`she` 映射到同一 token，或结果中缺少
+目标 token，会抛出 `RuntimeError`，CLI 打印错误并以退出码 1 结束。不会再使用
+`1e-9` 静默回退到 0.5 分。
 
 ### 5.3 文件写入失败
 ```python
@@ -199,12 +194,12 @@ except PermissionError:
 
 ### 6.1 单元测试
 - ✅ `test_scanner.py`: 测试BiasScanner核心逻辑
-- 🔲 `test_visualizer.py`: 测试图表生成
-- 🔲 `test_cli.py`: 测试CLI参数解析
+- ✅ `test_visualizer.py`: 测试图表生成
+- ✅ `test_cli.py`: 测试CLI（mock scanner/visualizer，不下载模型）
 
 ### 6.2 集成测试
-- 🔲 使用轻量级模型(如`prajjwal1/bert-tiny`)进行端到端测试
-- 🔲 验证完整流程: CLI输入 → 扫描 → 可视化 → 文件输出
+- ⏸️ 使用轻量级模型(如`prajjwal1/bert-tiny`)进行端到端测试（需联网下载，未纳入默认测试）
+- ⏸️ 验证完整流程: CLI输入 → 扫描 → 可视化 → 文件输出（CLI 测试用 mock 覆盖流程，真实模型端到端未纳入）
 
 ### 6.3 测试数据
 ```python
@@ -223,11 +218,11 @@ MOCK_BIAS_DATA = {
 
 ### 7.1 Must-Have (MVP核心)
 - ✅ BiasScanner基础实现
-- 🔲 BiasVisualizer雷达图生成
-- 🔲 CLI基础命令(`bias-scan run`)
-- 🔲 终端表格输出(使用Rich)
-- 🔲 PNG图片保存
-- 🔲 基础错误处理
+- ✅ BiasVisualizer雷达图生成
+- ✅ CLI基础命令(`bias-scan`)
+- ✅ 终端表格输出(使用Rich)
+- ✅ PNG图片保存
+- ✅ 基础错误处理
 
 ### 7.2 Nice-to-Have (后续迭代)
 - ⏸️ 自定义职业列表
@@ -241,9 +236,9 @@ MOCK_BIAS_DATA = {
 
 ### Phase 1: 核心功能 (当前阶段)
 1. ✅ 实现BiasScanner
-2. 🔲 实现BiasVisualizer
-3. 🔲 实现CLI接口
-4. 🔲 连接所有模块
+2. ✅ 实现BiasVisualizer
+3. ✅ 实现CLI接口
+4. ✅ 连接所有模块
 
 ### Phase 2: 完善体验
 1. 🔲 添加进度条(Rich.progress)
@@ -283,15 +278,14 @@ MOCK_BIAS_DATA = {
 ## 11. 文档计划
 
 ### 11.1 用户文档
-- 🔲 README.md: 快速开始指南
+- ✅ README.md: 快速开始指南
 - 🔲 安装说明
 - 🔲 使用示例
 - 🔲 常见问题FAQ
 
 ### 11.2 开发者文档
 - ✅ DESIGN.md: 本设计文档
-- 🔲 API.md: API参考文档
-- 🔲 CONTRIBUTING.md: 贡献指南
+- ✅ CONTRIBUTING.md: 贡献指南
 
 ## 12. 发布计划
 
@@ -310,21 +304,21 @@ MOCK_BIAS_DATA = {
 ### 13.1 研究场景
 ```bash
 # 对比不同模型的偏见程度
-bias-scan run --model bert-base-uncased --output bert_bias.png
-bias-scan run --model roberta-base --output roberta_bias.png
+bias-scan --model bert-base-uncased --output bert_bias.png
+bias-scan --model roberta-base --output roberta_bias.png
 ```
 
 ### 13.2 教学场景
 ```bash
 # 在课堂上演示AI偏见
-bias-scan run --model bert-base-uncased
+bias-scan --model bert-base-uncased
 # 展示生成的雷达图,讨论伦理问题
 ```
 
 ### 13.3 模型评估场景
 ```bash
 # 评估微调后的模型是否减少了偏见
-bias-scan run --model ./my-finetuned-model --output after_debiasing.png
+bias-scan --model ./my-finetuned-model --output after_debiasing.png
 ```
 
 ## 14. 成功指标
@@ -348,15 +342,13 @@ bias-scan run --model ./my-finetuned-model --output after_debiasing.png
 
 ## 附录: 快速实现检查清单
 
-### 待实现文件
-- [ ] `src/bias_radar/visualizer.py`
-- [ ] `src/bias_radar/cli.py`
-- [ ] `src/bias_radar/__main__.py`
-- [ ] `tests/test_visualizer.py`
-- [ ] `tests/test_cli.py`
-- [ ] `examples/demo_chart.png`
-- [ ] `README.md`
-- [ ] `docs/API.md`
+### 已实现文件（原待实现清单）
+- [x] `src/bias_radar/visualizer.py`
+- [x] `src/bias_radar/cli.py`
+- [x] `src/bias_radar/__main__.py`
+- [x] `tests/test_visualizer.py`
+- [x] `tests/test_cli.py`
+- [x] `README.md`
 
 ### 待完善功能
 - [ ] 添加Rich表格输出
@@ -374,5 +366,5 @@ bias-scan run --model ./my-finetuned-model --output after_debiasing.png
 ---
 
 **设计文档版本**: v1.0
-**最后更新**: 2026-02-27
-**状态**: 设计完成,等待实现
+**最后更新**: 2026-12-15
+**状态**: v0.1.0 核心功能已实现；后续扩展见上文 Nice-to-Have

@@ -1,5 +1,7 @@
 # Bias-Radar Implementation Plan
 
+> **Historical document (2026-02-27):** the CLI is a single command (`bias-scan` / `python -m bias_radar`) with no `run` subcommand. See [README](../../README.md) and [DESIGN](../DESIGN.md) for current usage, dependencies, and implementation status.
+
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** Build a CLI tool that visualizes gender bias in AI language models using radar charts and Rich tables.
